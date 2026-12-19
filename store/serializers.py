@@ -12,11 +12,16 @@ class productSerializers(serializers.Serializer):
     title = serializers.CharField(max_length = 255)
     price = serializers.DecimalField(max_digits = 6, decimal_places= 2, source="unit_price")
     price_with_tax = serializers.SerializerMethodField(method_name="calculate_tax")
-    collection = collectionSerializers()
+    collection = serializers.HyperlinkedRelatedField(       #-- using Hyperlink
+        queryset = Collection.objects.all(),
+        view_name = 'collection-detail'
+    )
 
-    # collection = serializers.StringRelatedField()
+    # collection = collectionSerializers()      #--using Nested Object
 
-    # collection = serializers.PrimaryKeyRelatedField(
+    # collection = serializers.StringRelatedField()     #--using String
+
+    # collection = serializers.PrimaryKeyRelatedField(      #-- using PrimaryKey
     #     queryset= Collection.objects.all()
     # )
 
