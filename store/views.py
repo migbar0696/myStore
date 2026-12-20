@@ -17,14 +17,16 @@ def product_list(request):
         return Response(serializer.data)
     else:
         serializer = ProductSerializers(data=request.data)
-        #serializer.validated_data
+        serializer.is_valid(raise_exception=status.HTTP_400_BAD_REQUEST)
+        serializer.validated_data
         return Response('ok')
+        
 
 
 @api_view()
 def product_detail(request, id):
     product = get_object_or_404(Product, pk=id)
-    serializer = productSerializers(product, context={'request':request})
+    serializer = ProductSerializers(product, context={'request':request})
     return Response(serializer.data)
 
 @api_view()
