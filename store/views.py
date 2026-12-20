@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import Product
-from .serializers import productSerializers
+from .serializers import ProductSerializers
 from rest_framework import status
 
 
@@ -13,10 +13,10 @@ from rest_framework import status
 def product_list(request):
     if request.method == 'GET':
         queryset = Product.objects.select_related('collection').all()
-        serializer = productSerializers(queryset, many=True, context={'request':request})
+        serializer = ProductSerializers(queryset, many=True, context={'request':request})
         return Response(serializer.data)
     else:
-        serializer = productSerializers(data=request.data)
+        serializer = ProductSerializers(data=request.data)
         #serializer.validated_data
         return Response('ok')
 

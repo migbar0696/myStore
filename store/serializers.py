@@ -2,13 +2,13 @@ from rest_framework import serializers
 from .models import Product, Collection
 from decimal import Decimal
 
-class collectionSerializers(serializers.ModelSerializer):
+class CollectionSerializers(serializers.ModelSerializer):
     class Meta:
         model = Collection
         fields = ['id', 'title']
 
 
-class productSerializers(serializers.ModelSerializer):
+class ProductSerializers(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = ['id', 'title', 'unit_price', 'price_with_tax', 'collection']
