@@ -9,11 +9,16 @@ from rest_framework import status
 
 # Create your views here.
 
-@api_view()
+@api_view(['GET', 'POST'])
 def product_list(request):
-    queryset = Product.objects.select_related('collection').all()
-    serializer = productSerializers(queryset, many=True, context={'request':request})
-    return Response(serializer.data)
+    if request.method == 'GET':
+        queryset = Product.objects.select_related('collection').all()
+        serializer = productSerializers(queryset, many=True, context={'request':request})
+        return Response(serializer.data)
+    else:
+        serializer = productSerializers(data=request.data)
+        #serializer.validated_data
+        return Response('ok')
 
 
 @api_view()
