@@ -15,19 +15,26 @@ def product_list(request):
         queryset = Product.objects.select_related('collection').all()
         serializer = ProductSerializers(queryset, many=True, context={'request':request})
         return Response(serializer.data)
-    else:
+    elif request.method == 'POST':
         serializer = ProductSerializers(data=request.data)
         serializer.is_valid(raise_exception=status.HTTP_400_BAD_REQUEST)
-        serializer.validated_data
-        return Response('ok')
+        serializer.save()
+        # serializer.validated_data
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
         
 
 
-@api_view()
+@api_view(['GET', 'PUT'])
 def product_detail(request, id):
     product = get_object_or_404(Product, pk=id)
-    serializer = ProductSerializers(product, context={'request':request})
-    return Response(serializer.data)
+    if request.method == 'GET':
+        serializer = ProductSerializers(product, context={'request':request})
+        return Response(serializer.data)
+    elif request.method == 'PUT':
+        serializer = ProductSerializers(product, data=request.data)
+        serializer.is_valid()
+        serializer.save()
+        return Response(serializer.data)
 
 @api_view()
 def collection_detail(request, pk):
