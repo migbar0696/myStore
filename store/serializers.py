@@ -2,20 +2,23 @@ from rest_framework import serializers
 from .models import Product, Collection
 from decimal import Decimal
 
-class collectionSerializers(serializers.Serializer):
-    id = serializers.IntegerField()
-    title = serializers.CharField(max_length = 255)
+class collectionSerializers(serializers.ModelSerializer):
+    class Meta:
+        model = Collection
+        fields = ['id', 'title']
 
 
-class productSerializers(serializers.Serializer):
-    id = serializers.IntegerField()
-    title = serializers.CharField(max_length = 255)
-    price = serializers.DecimalField(max_digits = 6, decimal_places= 2, source="unit_price")
+class productSerializers(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = ['id', 'title', 'unit_price', 'price_with_tax', 'collection']
+    
     price_with_tax = serializers.SerializerMethodField(method_name="calculate_tax")
-    collection = serializers.HyperlinkedRelatedField(       #-- using Hyperlink
-        queryset = Collection.objects.all(),
-        view_name = 'collection-detail'
-    )
+
+    # collection = serializers.HyperlinkedRelatedField(       #-- using Hyperlink
+    #     queryset = Collection.objects.all(),
+    #     view_name = 'collection-detail'
+    # )
 
     # collection = collectionSerializers()      #--using Nested Object
 
