@@ -28,7 +28,7 @@ class Product(models.Model):
                                      )
     inventory = models.IntegerField()
     last_update = models.DateTimeField(auto_now = True)
-    collection = models.ForeignKey(Collection, on_delete=models.PROTECT)
+    collection = models.ForeignKey(Collection, on_delete=models.PROTECT, related_name='products')
     promotions = models.ManyToManyField(Promotion, blank=True)
     # promotions = models.ManyToManyField(Promotion, related_name=product)       # if we wanna make the name of the product column product in the other class instead of product_set 
     

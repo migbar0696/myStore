@@ -121,7 +121,7 @@ class CollectionAdmin(admin.ModelAdmin):
     
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
-            products_quantity = Count('product')
+            products_quantity = Count('products')
         )
     
     
