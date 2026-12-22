@@ -5,12 +5,9 @@ from decimal import Decimal
 class CollectionSerializers(serializers.ModelSerializer):
     class Meta:
         model = Collection
-        fields = ['id', 'title', 'product_count']
+        fields = ['id', 'title', 'products_count']
 
-    product_count = serializers.SerializerMethodField(method_name= 'get_product_count')
-
-    def get_product_count(self, collection:Collection):
-        return collection.products.count()
+    products_count = serializers.IntegerField()
 
 
 class ProductSerializers(serializers.ModelSerializer):

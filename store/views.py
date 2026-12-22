@@ -1,10 +1,12 @@
 from django.shortcuts import get_object_or_404
+from django.db.models import Count
 # from django.http import HttpResponse
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import Product, Collection
 from .serializers import ProductSerializers, CollectionSerializers
 from rest_framework import status
+
 
 
 # Create your views here.
@@ -46,7 +48,7 @@ def product_detail(request, id):
 @api_view(['GET', 'POST'])
 def collection_list(request):
     if request.method == 'GET':
-        queryset = Collection.objects.prefetch_related('products').all()
+        queryset = Collection.objects.annotate(products_count=Count('products')).all()
         serializer = CollectionSerializers(queryset, many=True)
         return Response(serializer.data)
     elif request.method == 'POST':
@@ -57,7 +59,7 @@ def collection_list(request):
 
 @api_view(['GET', 'PUT', 'DELETE'])
 def collection_detail(request, pk):
-    collection = get_object_or_404(Collection, pk=pk)
+    collection = get_object_or_404(Collection.objects.annotate(products_count=Count('products')), pk=pk)
     if request.method == 'GET':
         serializer = CollectionSerializers(collection)
         return Response(serializer.data)
