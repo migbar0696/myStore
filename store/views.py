@@ -1,8 +1,12 @@
 from django.shortcuts import get_object_or_404
 from django.db.models import Count
+
 # from django.http import HttpResponse
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.mixins import ListModelMixin, CreateModelMixin
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from .models import Product, Collection
 from .serializers import ProductSerializers, CollectionSerializers
 from rest_framework import status
@@ -11,51 +15,42 @@ from rest_framework import status
 
 # Create your views here.
 
-@api_view(['GET', 'POST'])
-def product_list(request):
-    if request.method == 'GET':
-        queryset = Product.objects.select_related('collection').all()
-        serializer = ProductSerializers(queryset, many=True, context={'request':request})
-        return Response(serializer.data)
-    elif request.method == 'POST':
-        serializer = ProductSerializers(data=request.data)
-        serializer.is_valid(raise_exception=status.HTTP_400_BAD_REQUEST)
-        serializer.save()
-        # serializer.validated_data
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-        
+class ProductList(ListCreateAPIView):
 
+    queryset = Product.objects.select_related('collection').all()
 
-@api_view(['GET', 'PUT', 'DELETE'])
-def product_detail(request, id):
-    product = get_object_or_404(Product, pk=id)
-    if request.method == 'GET':
-        serializer = ProductSerializers(product, context={'request':request})
+    serializer_class = ProductSerializers
+
+    def get_serializer_context(self):
+        return {'request':self.request}
+
+    
+    
+class ProductDetail(APIView):
+
+    def get(self, request, id):
+        product = get_object_or_404(Product, pk=id)
+        serializer = ProductSerializers(product)
         return Response(serializer.data)
-    elif request.method == 'PUT':
+
+    def put(self, request, id):
+        product = get_object_or_404(Product, pk=id)
         serializer = ProductSerializers(product, data=request.data)
-        serializer.is_valid()
+        serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
-    elif request.method == 'DELETE':
-        if product.orderitems.count() > 0:
-            return Response({'error':'product cannot be deleted because it is associated with an oorderitem'}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
+    def delete(self, request, id):
+        product = get_object_or_404(Product, pk=id)
+        if product.orderitems.count() > 0:
+            return Response({'error':'product cannot be deleted because it is associated with orderitems'})
         product.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-@api_view(['GET', 'POST'])
-def collection_list(request):
-    if request.method == 'GET':
-        queryset = Collection.objects.annotate(products_count=Count('products')).all()
-        serializer = CollectionSerializers(queryset, many=True)
-        return Response(serializer.data)
-    elif request.method == 'POST':
-        serializer = CollectionSerializers(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+class CollectionList(ListCreateAPIView):
+    queryset = Collection.objects.annotate(products_count=Count('products')).all()
+    serializer_class = CollectionSerializers
 
 @api_view(['GET', 'PUT', 'DELETE'])
 def collection_detail(request, pk):
