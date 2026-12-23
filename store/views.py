@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.mixins import ListModelMixin, CreateModelMixin
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from .models import Product, Collection
 from .serializers import ProductSerializers, CollectionSerializers
 from rest_framework import status
@@ -14,39 +15,30 @@ from rest_framework import status
 
 
 # Create your views here.
-
-class ProductList(ListCreateAPIView):
-
-    queryset = Product.objects.select_related('collection').all()
-
+class ProductViewSet(ModelViewSet):
+    queryset = Product.object.all()
     serializer_class = ProductSerializers
 
     def get_serializer_context(self):
         return {'request':self.request}
 
-    
-    
-class ProductDetail(RetrieveUpdateDestroyAPIView):
-    queryset = Product.objects.all()
-    serializer_class = ProductSerializers
-
-    
     def delete(self, request, pk):
-        product = get_object_or_404(Product, pk=pk)
+        product = get_object_or_404(Product, pk=id)
+
         if product.orderitems.count() > 0:
-            return Response({'error':'product cannot be deleted because it is associated with orderitems'})
+            return Response({'error':'product cannot be deleted because it is associated with order item'})
         product.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    
 
-class CollectionList(ListCreateAPIView):
-    queryset = Collection.objects.annotate(products_count=Count('products')).all()
+
+class CollectionViewSet(ModelViewSet):
+    queryset = Collection.objects.annotate(
+        products_count=Count('products')).all()
     serializer_class = CollectionSerializers
 
 
-class CollectionDetail(RetrieveUpdateDestroyAPIView):
-    queryset = Collection.objects.annotate(products_count=Count('products')).all()
-    serializer_class = CollectionSerializers
 
     def delete(self, request, pk):
         collection = get_object_or_404(Collection, pk=pk)
